@@ -113,3 +113,7 @@ window.__lab.runSelfTests()
 - [Yonex Aerosensa 官方说明（国际赛事天然羽毛球）](https://www.yonex.com/aerosensa-10)
 - [Eric Collet, Left- vs right-handed badminton slice shots: opposite shuttlecock spinning and Magnus effect](https://arxiv.org/abs/2310.11155)
 - [中科院物理所相关科普：羽毛球翻转与自旋机制](https://view.inews.qq.com/wxn/20260326A04E5I00)
+
+## 许可证
+
+本仓库代码采用 [MIT License](LICENSE) 开源，版权人为 Chen AoXiang（2026）。使用、修改和再分发时请保留 LICENSE 中的版权与许可声明。
