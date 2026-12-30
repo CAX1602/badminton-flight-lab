@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽毛球本体旋转与飞行轨迹实验室</title>
+<style>
+:root{color-scheme:dark;--bg:#09111b;--panel:#101c29;--panel2:#152536;--panel3:#1b2e42;--line:#263b4e;--text:#edf5f7;--muted:#95aab8;--gold:#f6c453;--cyan:#54d2c8;--green:#6ee7a8;--red:#ff7d78;--violet:#c49bff;--orange:#ffad66}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}body{background:radial-gradient(circle at 70% 0,#152b3b 0,#09111b 48%)}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.topbar{min-height:66px;padding:11px 20px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);background:rgba(10,20,31,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}.brand h1{font-size:20px;margin:2px 0 0;line-height:1.2}.kicker{font-size:10px;letter-spacing:.17em;color:var(--cyan);font-weight:700}.launch-badge{font-size:11px;color:var(--muted);padding:7px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}.launch-badge b{color:var(--text);margin-left:5px}.top-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.2}.btn:hover{background:var(--panel3);border-color:#3c5970}.btn.primary{background:var(--gold);border-color:var(--gold);color:#17202a;font-weight:700}.btn.small{padding:5px 7px;font-size:10px}.btn.ghost{background:transparent}
+.workspace{display:grid;grid-template-columns:312px minmax(0,1fr);gap:12px;padding:12px;max-width:1900px;margin:auto}.panel{background:rgba(16,28,41,.97);border:1px solid var(--line);border-radius:13px;overflow:auto;max-height:calc(100vh - 90px);position:sticky;top:78px;scrollbar-color:#345066 transparent}.control-section{padding:12px 14px;border-bottom:1px solid rgba(64,91,112,.45)}.control-section:last-child{border-bottom:0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:9px}.section-head h2{font-size:13px;margin:0}.section-head span{font-size:10px;color:var(--muted);text-align:right}.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.preset{padding:8px 3px;font-size:10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text)}.preset.active,.preset:hover{border-color:var(--gold);color:var(--gold)}
+.control{margin:8px 0 10px}.control-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}.control label{color:#d9e5ea}.control-inputs{display:flex;align-items:center;gap:7px}.control-inputs input[type=range]{flex:1;min-width:0;accent-color:var(--cyan)}input[type=number]{width:66px;padding:4px;border:1px solid var(--line);border-radius:6px;background:#0b1621;color:var(--text);font-size:11px;text-align:right}.unit{font-size:9px;color:var(--muted);min-width:27px}.control-sub{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}select{width:100%;padding:6px;border:1px solid var(--line);border-radius:7px;background:#0b1621;color:var(--text);font-size:11px}.select-label{font-size:11px;color:var(--muted);display:grid;gap:5px;margin-top:8px}
+.stage-wrap{min-width:0;display:flex;flex-direction:column;gap:9px}.visual-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.85fr);gap:10px}.court-column{min-width:0;display:flex;flex-direction:column;gap:8px}.stage{position:relative;height:480px;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:#0b1724}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+.stage-overlay{position:absolute;pointer-events:none;z-index:3}.legend{top:10px;left:10px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 20px)}.legend-item{font-size:9px;padding:5px 7px;border-radius:6px;background:rgba(7,16,25,.82);border:1px solid rgba(96,133,157,.3);color:#d6e4ea}.swatch{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}.view-tools{top:42px;left:10px;display:flex;gap:4px;pointer-events:auto;flex-wrap:wrap}.view-tools button{font-size:10px;padding:5px 7px;background:rgba(12,25,38,.9);color:#d8e6ed;border:1px solid rgba(93,126,148,.36);border-radius:6px}.view-tools button.active{color:var(--gold);border-color:var(--gold)}
+.compass-box{right:10px;bottom:10px;width:116px;padding:7px;border-radius:10px;background:rgba(7,16,25,.84);border:1px solid rgba(96,133,157,.3);text-align:center}.compass-box svg{width:65px;height:65px;display:block;margin:auto}.compass-text{font-size:9px;color:#d5e4ea;line-height:1.45}.court-note{left:10px;bottom:10px;font-size:9px;color:#b9ced8;background:rgba(7,16,25,.72);padding:5px 7px;border-radius:5px}
+.timeline{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}.timeline input[type=range]{flex:1;min-width:80px;accent-color:var(--gold)}.timeline select{width:auto;padding:5px}.time-readout{font-size:10px;font-variant-numeric:tabular-nums;min-width:118px;text-align:right}
+.follow-panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px;display:flex;flex-direction:column;gap:8px;min-width:0}.follow-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.follow-head h2{font-size:13px;margin:0}.follow-head select{width:auto;max-width:180px;padding:5px;font-size:10px}.follow-stage{position:relative;height:365px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1b3548,#09131f 75%);border:1px solid #22394d}#followCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.phase-badge{top:9px;left:9px;font-size:10px;padding:5px 8px;border-radius:7px;background:rgba(7,16,25,.82);color:var(--gold);border:1px solid rgba(246,196,83,.3)}.follow-legend{left:9px;bottom:8px;font-size:9px;color:#c8d8e1;line-height:1.6;background:rgba(7,16,25,.68);padding:5px 7px;border-radius:6px}.dial-wrap{position:absolute;right:8px;top:8px;width:112px;text-align:center;background:rgba(7,16,25,.82);border-radius:9px;padding:5px;border:1px solid rgba(96,133,157,.28);pointer-events:none}#spinDial{width:96px;height:96px;display:block;margin:auto}.dial-wrap div{font-size:9px;color:#c9d9e2}
+.spec-box{font-size:10px;line-height:1.5;color:#d6e4ea;background:#0c1723;border:1px solid var(--line);border-radius:8px;padding:7px 9px}.spec-box small{color:var(--muted)}.follow-actions{display:flex;gap:5px;flex-wrap:wrap}.follow-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.stat-box{background:#0c1723;border:1px solid var(--line);border-radius:8px;padding:7px 8px}.stat-box span{font-size:9px;color:var(--muted);display:block}.stat-box b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.stat-box small{font-size:9px;color:var(--muted);display:block;margin-top:2px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}.metric-label{font-size:9px;color:var(--muted)}.metric-value{font-size:18px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric-sub{font-size:9px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric.good .metric-value{color:var(--green)}.metric.bad .metric-value{color:var(--red)}.metric.warn .metric-value{color:var(--orange)}.metric.accent .metric-value{color:var(--gold)}
+.data-panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px}.data-toolbar{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.data-toolbar strong{font-size:11px}.toggle{display:inline-flex;align-items:center;gap:4px;font-size:10px;cursor:pointer}.toggle input{accent-color:var(--cyan);margin:0}.toolbar-spacer{flex:1}.table-wrap{overflow-x:auto;margin-top:8px}table{width:100%;border-collapse:collapse;font-size:10px;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--muted);font-weight:500;padding:5px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:6px;border-bottom:1px solid rgba(38,59,78,.5);white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:11px;font-size:10px}.color-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px}.snap-meta{font-size:9px;color:var(--muted);margin-top:2px;padding-left:19px}
+#toast{left:50%;bottom:50px;transform:translateX(-50%) translateY(8px);opacity:0;transition:.2s;background:#e9f4f2;color:#10202b;padding:7px 11px;border-radius:7px;font-size:11px;font-weight:600;z-index:10}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+dialog{width:min(800px,calc(100vw - 26px));max-height:87vh;overflow:auto;border:1px solid #3c586d;border-radius:15px;background:#101d2b;color:var(--text);padding:0}dialog::backdrop{background:rgba(2,7,12,.74)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#101d2b}.modal-head h2{font-size:16px;margin:0}.modal-body{padding:14px 18px 20px;font-size:12px;line-height:1.7;color:#d5e3e9}.modal-body h3{font-size:13px;color:var(--cyan);margin:13px 0 4px}.modal-body p{margin:5px 0}.eq{font-family:Consolas,"Cambria Math",monospace;background:#0b1621;border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin:6px 0;color:#f4e4b4;overflow-x:auto;white-space:nowrap}.modal-body a{color:#7ccfff}.note-list{padding-left:18px;margin:5px 0}
+@media(max-width:1250px){.visual-grid{grid-template-columns:1fr}.follow-stage{height:400px}.stage{height:460px}.launch-badge{display:none}}
+@media(max-width:850px){.topbar{position:static;flex-wrap:wrap;padding:10px 12px}.top-actions{margin-left:0;width:100%}.workspace{grid-template-columns:1fr;padding:8px}.panel{position:static;max-height:none;order:2}.stage-wrap{order:1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{height:410px}.follow-stage{height:360px}}
+@media(max-width:380px){.metrics{grid-template-columns:1fr 1fr}.metric-value{font-size:15px}.preset-grid{grid-template-columns:repeat(2,1fr)}.stage{height:370px}.follow-head{flex-wrap:wrap}}
+</style></head>
+<body>
+<header class="topbar"><div class="brand"><div class="kicker">AERODYNAMIC SHUTTLE LAB</div><h1>羽毛球本体旋转与飞行轨迹实验室</h1></div><div class="launch-badge">固定发射点<b>x = −1.20 m，y = −5.50 m，z = 2.40 m</b></div><div class="top-actions"><button class="btn" id="modelInfoBtn">模型与实测依据</button><button class="btn" id="randomWindBtn">随机风场</button><button class="btn" id="exportPngBtn">导出双视图</button></div></header>
+<main class="workspace">
+<aside class="panel" aria-label="参数控制">
+<section class="control-section"><div class="section-head"><h2>轨迹预设</h2><button class="btn small ghost" id="resetParamsBtn">全部复位</button></div><div class="preset-grid" id="presetGrid"></div></section>
+<section class="control-section"><div class="section-head"><h2>发射参数</h2><span>所有轨迹同一发射点</span></div><div id="launchControls"></div></section>
+<section class="control-section"><div class="section-head"><h2>风场</h2><span>风向指吹向</span></div><div id="windControls"></div></section>
+<section class="control-section"><div class="section-head"><h2>气动翻转与自然自旋</h2><span>不直接设定转速</span></div><div id="spinControls"></div><label class="select-label">击球摩擦类型<select id="impactModeSelect"><option value="normal">普通击球：由气流驱动自然自旋</option><option value="rh">切削摩擦：加强正向自然自旋</option><option value="lh">反向摩擦：先逆向自旋再转回</option></select></label><div class="control" style="margin-top:10px"><div class="control-sub">上方初自旋由初速度与摩擦耦合推算，非转速输入。</div><label class="toggle"><input type="checkbox" id="magnusEnabledToggle" checked>启用马格努斯力（随轴线对齐而衰减）</label></div></section>
+<section class="control-section"><div class="section-head"><h2>空气阻力</h2><span>相对气流 v − w</span></div><div id="dragControls"></div><div class="select-label">阻力模型<select id="dragModelSelect"><option value="quadratic">二次阻力（推荐）</option><option value="linear">线性阻力（对照）</option></select></div><div class="select-label">界内外判定边界<select id="courtTypeSelect"><option value="singles">单打（宽 5.18 m）</option><option value="doubles">双打（宽 6.10 m）</option></select></div></section>
+<details class="control-section"><summary style="cursor:pointer;font-size:12px;font-weight:600">高级参数与积分</summary><div id="advancedControls" style="margin-top:10px"></div></details>
+</aside>
+<section class="stage-wrap">
+<div class="visual-grid">
+<div class="court-column">
+<div class="stage"><canvas id="scene" tabindex="0" aria-label="三维羽毛球场地，只显示飞行轨迹。拖动旋转，滚轮缩放。"></canvas>
+<div class="stage-overlay legend"><span class="legend-item"><i class="swatch" style="background:#f6c453"></i>当前轨迹</span><span class="legend-item" id="refMagnusLegend"><i class="swatch" style="background:#6ee7a8"></i>关闭马格努斯、其他相同</span><span class="legend-item" id="refWindLegend" style="display:none"><i class="swatch" style="background:#54d2c8"></i>无风同阻力</span><span class="legend-item" id="refVacLegend" style="display:none"><i class="swatch" style="background:#c49bff"></i>无风无阻力</span></div>
+<div class="stage-overlay view-tools"><button data-view="perspective" class="active">透视</button><button data-view="top">顶视</button><button data-view="side">侧视</button><button id="resetCameraBtn">复位镜头</button></div>
+<div class="stage-overlay compass-box"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="rgba(20,42,58,.7)" stroke="#436176"/><path d="M50 17v66M17 50h66" stroke="#345063"/><text x="50" y="13" text-anchor="middle" fill="#c9d9e2" font-size="9">对方 +y</text><g id="compassArrow" transform="rotate(90 50 50)"><path d="M50 22 L60 53 L50 47 L40 53 Z" fill="#54d2c8"/><line x1="50" y1="47" x2="50" y2="76" stroke="#54d2c8" stroke-width="3"/></g><circle cx="50" cy="50" r="3" fill="#f6c453"/></svg><div class="compass-text" id="compassText"></div></div>
+<div class="stage-overlay court-note">球场只画轨迹 · 拖动旋转 · 滚轮缩放</div><div class="stage-overlay" id="toast" role="status"></div>
+</div>
+<div class="timeline"><button class="btn primary" id="playBtn">暂停</button><input type="range" id="timeScrub" min="0" max="1" step="0.0005" value="1" aria-label="飞行时间"><span class="time-readout" id="timeReadout">0 / 0 s</span><select id="playSpeed" aria-label="播放速度"><option value="0.02">0.02×（50倍慢）</option><option value="0.05" selected>0.05×（20倍慢）</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="1">1×</option></select></div>
+</div>
+<aside class="follow-panel" aria-label="羽毛球本体跟拍">
+<div class="follow-head"><h2>羽毛球本体 · 跟拍</h2><select id="followViewMode"><option value="air">相对气流视角（气流朝右）</option><option value="world">世界固定侧视</option><option value="tail">球轴尾视（看自转）</option></select></div>
+<div class="follow-stage"><canvas id="followCanvas" aria-label="三维羽毛球跟拍视图"></canvas><div class="stage-overlay phase-badge" id="phaseBadge">初始阶段</div><div class="dial-wrap"><canvas id="spinDial" width="192" height="192"></canvas><div id="dialLabel">轴向自转</div></div><div class="stage-overlay follow-legend"><i class="swatch" style="background:#f6c453"></i>球头轴线 n　<i class="swatch" style="background:#54d2c8"></i>相对气流<br>金色羽毛 = 跟踪标记片 · 转速变化也体现在羽裙形变</div></div>
+<div class="spec-box" id="specBox"></div><div class="follow-actions"><button class="btn small" id="replayEarlyBtn">重播前 0.2 s（翻转）</button><button class="btn small" id="replayFullBtn">从头 20 倍慢放</button><button class="btn small" id="jump30Btn">定位 30 ms</button></div>
+<div class="follow-stats">
+<div class="stat-box"><span>轴线—相对气流夹角</span><b id="followAttack">—</b><small>球头朝向偏离程度</small></div>
+<div class="stat-box"><span>轴向自旋（有正负）</span><b id="followSpin">—</b><small>正号为模型自然旋向</small></div>
+<div class="stat-box"><span>轴线翻转角速度</span><b id="followTiltRate">—</b><small>由相对气流驱动</small></div>
+<div class="stat-box"><span>相对气流速率</span><b id="followAirSpeed">—</b><small id="followMagnus">马格努斯加速度 —</small></div>
+</div>
+</aside>
+</div>
+<div class="metrics">
+<div class="metric accent"><div class="metric-label">落点 (x, y) m</div><div class="metric-value" id="mLanding">—</div><div class="metric-sub" id="mLandingSub">首次触地</div></div>
+<div class="metric good" id="landingMetric"><div class="metric-label">落点判定</div><div class="metric-value" id="mStatus">—</div><div class="metric-sub" id="mStatusSub">—</div></div>
+<div class="metric"><div class="metric-label">飞行时间</div><div class="metric-value" id="mTime">—</div><div class="metric-sub" id="mSpeed">—</div></div>
+<div class="metric"><div class="metric-label">风致偏移</div><div class="metric-value" id="mWindShift">—</div><div class="metric-sub">相对无风、同阻力</div></div>
+<div class="metric accent"><div class="metric-label">马格努斯致偏移</div><div class="metric-value" id="mMagnusShift">—</div><div class="metric-sub">相对关闭马格努斯</div></div>
+<div class="metric accent"><div class="metric-label">前 30 ms 竖直偏移</div><div class="metric-value" id="mEarlyLift">—</div><div class="metric-sub">相对关闭马格努斯 · 正值上抬</div></div>
+<div class="metric"><div class="metric-label">最高点</div><div class="metric-value" id="mApex">—</div><div class="metric-sub">距地面</div></div>
+<div class="metric"><div class="metric-label">过网净高</div><div class="metric-value" id="mNet">—</div><div class="metric-sub" id="mNetSub">—</div></div>
+</div>
+<div class="data-panel"><div class="data-toolbar"><strong>轨迹对比</strong><label class="toggle"><input type="checkbox" id="refMagnusToggle" checked>关闭马格努斯参考</label><label class="toggle"><input type="checkbox" id="refWindToggle">无风参考</label><label class="toggle"><input type="checkbox" id="refVacToggle">无风无阻力</label><label class="toggle"><input type="checkbox" id="netCollisionToggle" checked>简化触网</label><span class="toolbar-spacer"></span><button class="btn small" id="saveTrajectoryBtn">固定当前轨迹</button><button class="btn small" id="exportCsvBtn">导出 CSV</button></div><div class="table-wrap" id="comparisonWrap"><div class="empty">点“固定当前轨迹”保存当前结果；改变初速、风速或摩擦类型后继续发射即可比较。</div></div></div>
+</section></div></main>
+<dialog id="modelDialog"><div class="modal-head"><h2>为什么旋转由速度与气流决定</h2><button class="btn small" id="closeModelBtn">关闭</button></div><div class="modal-body">
+<h3>1. 你的质疑成立：不要把网球式自旋参数硬套给羽毛球</h3>
+<p>这个模型不再提供上旋、侧旋的直接转速输入。普通羽毛球飞行中的主要转动分两类：<b>球头轴线相对速度方向的翻转与阻尼振荡</b>，以及<b>沿羽毛球对称轴的自然轴向自旋</b>。拍击只决定初始姿态、初始翻转角速度和一段短暂的初始自旋；之后的演化由相对气流驱动。</p>
+<h3>2. 轴线翻转：气动压心位于质心之后</h3>
+<p>羽毛球球头重、羽裙迎风面积大，气动压力中心偏后，气流因此产生把轴线推向相对气流方向的恢复力矩。模型用四元数 q 记录完整朝向（包括羽片滚转相位），用 w_tilt 记录轴线翻转角速度。自然角频率随相对气流速率线性增长：</p>
+<div class="eq">ω_n = c_f · |v_air|；dw_tilt/dt = ω_n² · (n × u_hat) − 2ζω_n · w_tilt；dn/dt = w_tilt × n</div>
+<p>其中 u_hat 是相对气流单位方向，ζ 是阻尼比。结果是速度越大，翻转与稳定越快。默认参数使约 10 m/s 的轨迹在约 0.13–0.16 s 尺度稳定，而 50 m/s 的高速轨迹压缩到几十毫秒量级。初始轴线偏离角与翻转平面方位只描述“击球后立刻是什么姿态”，不直接指定持续转速。</p>
+<h3>3. 轴向自旋：初自旋衰减到气流驱动的自然自旋</h3>
+<p>羽毛搭接使羽毛球成为手性体，气流会产生绕自身轴的转动力矩，驱动转矩与旋转阻力矩平衡后形成自然自旋。模型采用物理一阶弛豫方程：</p>
+<div class="eq">dω_a/dt = (ω_平衡 − ω_a) / τ_eff；ω_平衡 = 2π · r_v · |v_air|；τ_eff = τ₀·√(20/|v_air|)·√(1.225/ρ)</div>
+<p>初值由摩擦类型推算：普通击球只有气流自旋的种子；顺向切削令初自旋为正，反向摩擦令初自旋为负。负初自旋会通过方程自然穿过零点并转为正向自然自旋，不需要人为切换方向。</p>
+<h3>4. 马格努斯力为什么短促</h3>
+<p>自旋矢量取为 ω_vec = ω_a · n，也就是沿当前对称轴，而不是固定在空间某方向的球类自旋。马格努斯加速度使用：</p>
+<div class="eq">a_M = C_M · (ρ / 1.225) · (5 g / m) · (ω_vec × v_air)</div>
+<p>当 n 与速度方向基本平行后，ω_vec × v_air 接近零，马格努斯力自动消退。这正好对应原文解释：切削后的马格努斯效应发生在球轴与速度仍接近垂直且转速很高的短暂阶段，大约几十毫秒。</p>
+<p>高自旋且轴线偏离气流时，模型还让羽裙径向形变随转速平方增大，并用等效阻力增益表现离心变形带来的附加阻力。该形变既用于跟拍模型，也反馈到阻力项。</p>
+<h3>5. 跟拍几何与实测参照</h3>
+<p>右侧模型按 <a href="https://www.worldbadminton.com/rules/" target="_blank">BWF Laws of Badminton 第 2 节</a> 设定合规几何：16 根羽毛，羽长取 64 mm（规则 62–70 mm），羽尖圆直径取 64 mm（规则 58–68 mm），球头直径 27 mm（规则 25–28 mm）且底部为半球圆头。羽片由直线锥板改为三段弯曲、侧向错位叠压的羽面，并画出每片羽轴；球托按天然软木与薄皮包裹的常见结构绘制。</p>
+<p>模型球托结构长取 25 mm（这是本模型的结构选择，不是规则条文），因此静态总长为 64 + 25 = 89 mm；BWF 条文并不单独规定总长。默认质量 5.00 g 位于 4.74–5.50 g 内；如果你把质量滑块调到规则范围之外，规格栏会明确标记为“实验参数”，不再声称合规。外观参考高水平赛事天然鹅毛比赛球（例如<a href="https://www.yonex.com/aerosensa-10" target="_blank">Yonex Aerosensa 系列</a>）的全软木圆头球托、弯羽叠排与绑线结构，但不是某品牌的工厂 CAD，也不代表全球只有唯一官方型号。</p>
+<p>同一规则 9.1.5 规定发球时“不加转”且球拍最初击中球托。因此本模型的普通击球／发球类预设只给很小的自然自旋种子，让自旋主要由气流建立；高初自旋只出现在人为选择切削摩擦的非发球撞击类型中。相对气流视角让气流始终朝屏幕右，便于直接看初始球轴翻转到与气流平行；尾视小窗专门观察羽毛图案绕轴旋转。</p>
+<ul class="note-list">
+<li>Collet（2024，<a href="https://arxiv.org/abs/2310.11155" target="_blank">arXiv:2310.11155</a>）测得切削后初自旋约 100–120 rps，拟合衰减时间常数右手切削约 36 ms、左手/反向切削约 61 ms；约 300 ms 后收敛到约 15 rps。左手切削负自旋约 100 ms 后归零并转为正向。原文式 (1) 的拟合趋势与本模型的指数弛豫相同。</li>
+<li>同一研究记录切削后球轴最初接近垂直速度、转速高于约 50 rps 时的短暂马格努斯上抬，效应约在 30 ms 内消退，轨迹偏离幅度约 20–70 cm。不同击球条件差异很大，界面参数用于复现这一类趋势，不宣称逐点拟合某个视频。</li>
+<li>普通翻转参考量级：约 10 m/s 初速时翻转约 20 ms、轴线约 150 ms 内稳定；文中高速例约 50 m/s 时翻转约 5 ms、约 35 ms 内稳定。参见<a href="https://view.inews.qq.com/wxn/20260326A04E5I00" target="_blank">中科院物理所科普综述</a>及其引用的 Cohen 等研究。</li>
+</ul>
+<h3>6. 官方尺寸如何进入阻力公式</h3>
+<p>羽尖圆直径不再只用于画图，也决定参考截面积：A_tip = π·(D_tip/2)²。二次阻力系数按 k = 0.5·ρ·C_D·A_tip / m 计算，再叠加姿态角与自旋变形修正。默认 D_tip = 64 mm、C_D = 0.55、质量 5.00 g、空气密度 1.225 kg/m³ 时，对应终端下落速度约 6.73 m/s；调整质量或 C_D 会自动改变阻力和终端速度。</p>
+<p>BWF 第 3 节的球速检验以标准低手击球后落在距另一端线 530–990 mm 之间作为合格区间，且实际用球按速度编号与温湿度适配。这里不声称单一 C_D 复现某个球速编号；它只是一个明确、可调、与尺寸和质量自洽的等效阻力模型。</p>
+<p>空气阻力、风场、触网仍采用等效模型；未求解真实非定常湍流、非刚性羽毛流固耦合或球拍 1 ms 接触全过程。运动与姿态用同一 RK4 步长推进，默认 1 ms，前 0.2 s 轨迹点不抽稀，专门保证翻转动画分辨率。</p>
+</div></dialog>
+<script>
+(()=>{'use strict';
+const DEG=Math.PI/180,LAUNCH=Object.freeze({x:-1.2,y:-5.5,z:2.4}),COURT=Object.freeze({length:13.4,width:6.1,singlesWidth:5.18,netCenter:1.524,netSide:1.55});
+const SHUTTLE_SPEC=Object.freeze({feathers:16,featherLengthM:0.064,tipDiameterM:0.064,baseDiameterM:0.027,baseLengthM:0.025,baseJoinZ:0.020,neckRadiusM:0.0142,tipRadiusM:0.032,baseRadiusM:0.0135});
+const DEFAULTS=Object.freeze({speed:32,angle:45,azimuth:0,windSpeed:2,windDir:90,verticalWind:0,gust:0,initialTilt:160,tiltAzimuth:90,flipImpulse:10,flipFreqPerSpeed:4.5,flipDamping:0.35,impactMode:'normal',brushStrength:0,spinPerSpeed:0.65,spinTau:0.06,racketSpinGain:4.2,magnusK:0.04,magnusEnabled:true,angleDrag:0.6,dragCd:0.55,spinDragGain:0.2,skirtDeform:0.35,resistance:1,density:1.225,mass:5,gravity:9.81,dragModel:'quadratic',courtType:'singles',netCollision:true,stepDt:0.001});
+const SPIN_NO_WIND={windSpeed:0,windDir:90,verticalWind:0,gust:0,resistance:1};
+const PRESETS=[
+{id:'standard',name:'标准风场',patch:{...DEFAULTS}},
+{id:'calm',name:'无风普通球',patch:{...DEFAULTS,...SPIN_NO_WIND}},
+{id:'flipSlow',name:'低速翻转',patch:{...DEFAULTS,...SPIN_NO_WIND,speed:10.4,angle:22,initialTilt:165}},
+{id:'flipFast',name:'高速翻转',patch:{...DEFAULTS,...SPIN_NO_WIND,speed:50,angle:6,initialTilt:165}},
+{id:'rhSlice',name:'右手切削',patch:{...DEFAULTS,...SPIN_NO_WIND,speed:26,angle:20,initialTilt:100,tiltAzimuth:90,impactMode:'rh',brushStrength:1,flipFreqPerSpeed:9,magnusK:0.1,spinTau:0.05}},
+{id:'lhSlice',name:'反向切削',patch:{...DEFAULTS,...SPIN_NO_WIND,speed:26,angle:20,initialTilt:100,tiltAzimuth:270,impactMode:'lh',brushStrength:1,flipFreqPerSpeed:9,magnusK:0.1,spinTau:0.045}},
+{id:'crosswind',name:'强侧风',patch:{...DEFAULTS,windSpeed:4,windDir:90,gust:0.4}},
+{id:'smash',name:'跳杀',patch:{...DEFAULTS,...SPIN_NO_WIND,speed:65,angle:-7,initialTilt:170}},
+{id:'clear',name:'高远球',patch:{...DEFAULTS,...SPIN_NO_WIND,speed:50,angle:38,initialTilt:165}}
+];
+const CONTROL_DEFS={
+launchControls:[
+{key:'speed',label:'初速度',min:5,max:80,step:0.5,unit:'m/s',sub:()=>`${(params.speed*3.6).toFixed(1)} km/h · 同时决定气动回正快慢`},
+{key:'angle',label:'发射仰角',min:-30,max:80,step:0.5,unit:'°',sub:()=>params.angle<0?'负角向下':'正角向上'},
+{key:'azimuth',label:'水平偏角',min:-45,max:45,step:0.5,unit:'°',sub:()=>params.azimuth===0?'正对对方底线':params.azimuth>0?'向右偏':'向左偏'}],
+windControls:[
+{key:'windSpeed',label:'水平风速',min:0,max:15,step:0.1,unit:'m/s',sub:()=>`${(params.windSpeed*3.6).toFixed(1)} km/h`},
+{key:'windDir',label:'风吹向角',min:0,max:360,step:1,unit:'°',sub:()=>windDirectionText(params.windDir)},
+{key:'verticalWind',label:'垂直风',min:-3,max:3,step:0.1,unit:'m/s',sub:()=>params.verticalWind>0?'上升气流':params.verticalWind<0?'下沉气流':'无垂直风'},
+{key:'gust',label:'阵风强度',min:0,max:4,step:0.1,unit:'m/s',sub:()=>params.gust?'可复现的波动风场':'恒定风场'}],
+spinControls:[
+{key:'initialTilt',label:'离拍轴线夹角',min:5,max:180,step:1,unit:'°',sub:()=>'球头轴线与出球相对气流方向的初始夹角'},
+{key:'tiltAzimuth',label:'翻转平面方位',min:0,max:360,step:1,unit:'°',sub:()=>'0° 向上偏，90° 向右侧偏，决定早期马格努斯方向'},
+{key:'flipImpulse',label:'初始翻转冲量系数',min:0,max:20,step:0.5,unit:'',sub:()=>`当前初翻转角速度约 ${fmt(params.flipImpulse*launchAirSpeed(params),0)} rad/s（随初速线性缩放）`},
+{key:'flipFreqPerSpeed',label:'回正频率—速度系数',min:1,max:14,step:0.1,unit:'',sub:()=>`c_f；初始自然角频率 ω_n ≈ ${fmt(params.flipFreqPerSpeed*launchAirSpeed(params),0)} rad/s`},
+{key:'flipDamping',label:'翻转阻尼比 ζ',min:0.05,max:0.9,step:0.01,unit:'',sub:()=>params.flipDamping<0.3?'振荡较明显':'回正振荡被较强抑制'},
+{key:'brushStrength',label:'擦切摩擦强度',min:0,max:1.5,step:0.05,unit:'',sub:()=>params.impactMode==='normal'?'普通击球不使用该滑块':`由它推算初自旋：${signed(initialSpinRps(params),1)} r/s`},
+{key:'spinPerSpeed',label:'自然自旋—气流速比',min:0,max:1.5,step:0.01,unit:'',sub:()=>`当前初气流下的平衡目标 ${fmt(params.spinPerSpeed*launchAirSpeed(params),1)} r/s（r/s 每 m/s）`},
+{key:'spinTau',label:'自旋弛豫时间基准',min:0.02,max:0.15,step:0.005,unit:'s',sub:()=>`初值有效时间常数约 ${fmt(spinTauEffective(launchAirSpeed(params),params)*1000,1)} ms`},
+{key:'magnusK',label:'马格努斯系数 C_M',min:0,max:0.2,step:0.005,unit:'',sub:()=>'力随轴线与气流交叉积自动消退'}],
+dragControls:[
+{key:'resistance',label:'阻力倍率 R',min:0,max:2,step:0.01,unit:'×',sub:()=>params.resistance===0?'平动阻力关闭':'R = 1 为基准阻尼'},
+{key:'density',label:'空气密度 ρ',min:0.9,max:1.35,step:0.005,unit:'kg/m³',sub:()=>`为基准密度的 ${(params.density/1.225).toFixed(3)} 倍`},
+{key:'mass',label:'羽毛球质量',min:4.5,max:6.2,step:0.05,unit:'g',sub:()=>'影响平动阻力与气动加速度'}],
+advancedControls:[
+{key:'gravity',label:'重力加速度',min:8.5,max:10.5,step:0.01,unit:'m/s²',sub:()=>'地球标准值 9.81'},
+{key:'stepDt',label:'积分步长',min:0.0005,max:0.003,step:0.0005,unit:'s',sub:()=>`RK4 步长 ${(params.stepDt*1000).toFixed(2)} ms`},
+{key:'angleDrag',label:'姿态阻力增益',min:0,max:2,step:0.05,unit:'',sub:()=>'非对齐时增大等效阻力'},
+{key:'dragCd',label:'基准阻力系数 C_D',min:0.4,max:0.85,step:0.01,unit:'',sub:()=>`由羽尖圆面积算阻力；当前终端下落速度约 ${fmt(shuttleTerminalSpeed(params),2)} m/s`},
+{key:'racketSpinGain',label:'摩擦—初自旋耦合',min:0,max:8,step:0.1,unit:'',sub:()=>'只影响擦切初自旋的推算，不影响气流平衡目标'},
+{key:'spinDragGain',label:'自旋变形增阻',min:0,max:1,step:0.05,unit:'',sub:()=>'高自旋且非对齐时增加阻力'},
+{key:'skirtDeform',label:'羽裙离心形变显示',min:0,max:1,step:0.05,unit:'',sub:()=>'羽裙半径形变约随转速平方与夹角增长'}]};
+
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const vAdd=(a,b)=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z}),vSub=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}),vScale=(a,s)=>({x:a.x*s,y:a.y*s,z:a.z*s}),vDot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z,vCross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}),vNorm=a=>{const n=Math.hypot(a.x,a.y,a.z)||1;return {x:a.x/n,y:a.y/n,z:a.z/n};};
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toFixed(d):'—',signed=(n,d=2)=>(n>=0?'+':'−')+Math.abs(n).toFixed(d);
+function windDirectionText(deg){const d=((deg%360)+360)%360;if(d===0)return '向对方底线吹（顺风）';if(d===90)return '向右吹（右侧风）';if(d===180)return '向来球吹（逆风）';if(d===270)return '向左吹（左侧风）';return d<90?'顺风偏右':d<180?'逆风偏右':d<270?'逆风偏左':'顺风偏左';}
+function netHeightAt(x){return COURT.netCenter+(COURT.netSide-COURT.netCenter)*Math.min(1,Math.abs(x)/3.05);}
+function windAt(x,y,z,t,p,mode='actual'){
+if(mode==='calm'||mode==='vacuum')return {x:0,y:0,z:0};const b=p.windDir*DEG,W=p.windSpeed,g=p.gust;let wx=W*Math.sin(b),wy=W*Math.cos(b),wz=p.verticalWind;
+if(g>0){wx+=g*(0.65*Math.sin(1.73*t+0.43*y+0.4)+0.35*Math.sin(3.11*t+0.81*x+2.1));wy+=g*(0.5*Math.sin(1.31*t+0.51*x+1.7)+0.4*Math.cos(2.37*t+0.29*y+0.6));wz+=g*0.25*Math.sin(2.21*t+0.37*x+0.41*y+1.2);}return {x:wx,y:wy,z:wz};
+}
+function qNorm(q){const n=Math.hypot(q[0],q[1],q[2],q[3])||1;return [q[0]/n,q[1]/n,q[2]/n,q[3]/n];}
+function qMul(a,b){return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];}
+function qRotate(q,v){const qv={x:q[1],y:q[2],z:q[3]},t=vScale(vCross(qv,v),2);return vAdd(vAdd(v,vScale(t,q[0])),vCross(qv,t));}
+function qScale(q,s){return [q[0]*s,q[1]*s,q[2]*s,q[3]*s];}
+function basisQuaternion(bx,by,bz){const m00=bx.x,m10=bx.y,m20=bx.z,m01=by.x,m11=by.y,m21=by.z,m02=bz.x,m12=bz.y,m22=bz.z,tr=m00+m11+m22;let q;if(tr>0){const s=Math.sqrt(tr+1)*2;q=[0.25*s,(m21-m12)/s,(m02-m20)/s,(m10-m01)/s];}else if(m00>m11&&m00>m22){const s=Math.sqrt(1+m00-m11-m22)*2;q=[(m21-m12)/s,0.25*s,(m01+m10)/s,(m02+m20)/s];}else if(m11>m22){const s=Math.sqrt(1+m11-m00-m22)*2;q=[(m02-m20)/s,(m01+m10)/s,0.25*s,(m12+m21)/s];}else{const s=Math.sqrt(1+m22-m00-m11)*2;q=[(m10-m01)/s,(m02+m20)/s,(m12+m21)/s,0.25*s];}return qNorm(q);}
+function launchVelocity(p){const th=p.angle*DEG,al=p.azimuth*DEG;return {x:p.speed*Math.cos(th)*Math.sin(al),y:p.speed*Math.cos(th)*Math.cos(al),z:p.speed*Math.sin(th)};}
+function launchAirVelocity(p){const v=launchVelocity(p),w=windAt(LAUNCH.x,LAUNCH.y,LAUNCH.z,0,p);return {x:v.x-w.x,y:v.y-w.y,z:v.z-w.z};}
+function launchAirSpeed(p){return Math.hypot(launchAirVelocity(p).x,launchAirVelocity(p).y,launchAirVelocity(p).z);}
+function shuttleBaseK(p){const area=Math.PI*Math.pow(SHUTTLE_SPEC.tipDiameterM/2,2);return 0.5*p.density*(p.dragCd??0.55)*area/(p.mass/1000);}
+function shuttleTerminalSpeed(p){return Math.sqrt(p.gravity/shuttleBaseK(p));}
+function impactSign(p){return p.impactMode==='rh'?1:p.impactMode==='lh'?-1:0;}
+function initialSpinRps(p){const u=launchAirVelocity(p),speed=Math.hypot(u.x,u.y,u.z);return 0.15*p.spinPerSpeed*speed+impactSign(p)*p.brushStrength*p.racketSpinGain*speed;}
+function spinTauEffective(speed,p){return clamp(p.spinTau*Math.sqrt(20/Math.max(speed,3))*Math.sqrt(1.225/p.density),0.012,0.5);}
+function skirtDeflection(spinRps,attackDeg,p){const ratio=Math.min(2,Math.abs(spinRps)/125),s=Math.sin(attackDeg*DEG);return p.skirtDeform*ratio*ratio*s*s;}
+
+function initialState(p){
+const v=launchVelocity(p),u0=launchAirVelocity(p),uh=vNorm(Math.hypot(u0.x,u0.y,u0.z)>1e-6?u0:v);
+let side=vCross(uh,{x:0,y:0,z:1});if(Math.hypot(side.x,side.y,side.z)<1e-5)side={x:1,y:0,z:0};side=vNorm(side);const up=vCross(side,uh),phi=p.tiltAzimuth*DEG,bp=vAdd(vScale(up,Math.cos(phi)),vScale(side,Math.sin(phi)));
+const th=p.initialTilt*DEG,n0=vNorm(vAdd(vScale(uh,Math.cos(th)),vScale(bp,Math.sin(th))));
+let by=vSub({x:0,y:0,z:1},vScale(n0,n0.z));if(Math.hypot(by.x,by.y,by.z)<1e-5)by={x:0,y:1,z:0};by=vNorm(by);const bx=vNorm(vCross(by,n0)),q0=basisQuaternion(bx,by,n0);
+let ax=vCross(n0,uh);if(Math.hypot(ax.x,ax.y,ax.z)<1e-5)ax=vCross(bp,uh);ax=vNorm(ax);const wMag=p.flipImpulse*Math.hypot(u0.x,u0.y,u0.z),wt=vScale(ax,wMag),spin=2*Math.PI*initialSpinRps(p);
+return [LAUNCH.x,LAUNCH.y,LAUNCH.z,v.x,v.y,v.z,q0[0],q0[1],q0[2],q0[3],wt.x,wt.y,wt.z,spin];
+}
+
+function derivatives(s,t,p,mode,dragFactor){
+const q=qNorm([s[6],s[7],s[8],s[9]]),n=qRotate(q,{x:0,y:0,z:1}),w=windAt(s[0],s[1],s[2],t,p,mode),ux=s[3]-w.x,uy=s[4]-w.y,uz=s[5]-w.z,speed=Math.hypot(ux,uy,uz),uh=speed>1e-8?{x:ux/speed,y:uy/speed,z:uz/speed}:n;
+const rhoScale=p.density/1.225,massScale=5/p.mass,sin2=Math.max(0,1-Math.pow(clamp(vDot(n,uh),-1,1),2));
+const spinAx=s[13],spinVec={x:n.x*spinAx,y:n.y*spinAx,z:n.z*spinAx};
+let ax=0,ay=0,az=-p.gravity;
+if(dragFactor>0&&p.resistance>0){
+const spinDeform=1+p.spinDragGain*Math.pow(Math.abs(spinAx)/(2*Math.PI*100),2)*sin2,angleFactor=1+p.angleDrag*sin2;
+if(p.dragModel==='linear'){const c=1.45*rhoScale*massScale*p.resistance*dragFactor*angleFactor*spinDeform;ax-=c*ux;ay-=c*uy;az-=c*uz;}else{const k=shuttleBaseK(p)*p.resistance*dragFactor*angleFactor*spinDeform;ax-=k*speed*ux;ay-=k*speed*uy;az-=k*speed*uz;}}
+if(p.magnusEnabled&&mode!=='vacuum'){const km=p.magnusK*rhoScale*massScale,c=vCross(spinVec,{x:ux,y:uy,z:uz});ax+=km*c.x;ay+=km*c.y;az+=km*c.z;}
+let wtDot={x:0,y:0,z:0},spinDot=0;
+if(mode!=='vacuum'){
+const wn=p.flipFreqPerSpeed*speed,damp=2*p.flipDamping*wn,al=vCross(n,uh);
+wtDot={x:wn*wn*al.x-damp*s[10],y:wn*wn*al.y-damp*s[11],z:wn*wn*al.z-damp*s[12]};
+const eq=2*Math.PI*p.spinPerSpeed*speed,tau=spinTauEffective(speed,p);spinDot=(eq-spinAx)/tau;
+}
+const totalOmega={x:s[10]+spinVec.x,y:s[11]+spinVec.y,z:s[12]+spinVec.z},dq=qScale(qMul([0,totalOmega.x,totalOmega.y,totalOmega.z],q),0.5);
+return [s[3],s[4],s[5],ax,ay,az,dq[0],dq[1],dq[2],dq[3],wtDot.x,wtDot.y,wtDot.z,spinDot];
+}
+
+function makePoint(s,t,p,mode){
+const q=qNorm([s[6],s[7],s[8],s[9]]),n=qRotate(q,{x:0,y:0,z:1}),w=windAt(s[0],s[1],s[2],t,p,mode),ux=s[3]-w.x,uy=s[4]-w.y,uz=s[5]-w.z,us=Math.hypot(ux,uy,uz),cosA=us>1e-8?clamp((n.x*ux+n.y*uy+n.z*uz)/us,-1,1):1;
+const spinAx=s[13],c=vCross({x:n.x*spinAx,y:n.y*spinAx,z:n.z*spinAx},{x:ux,y:uy,z:uz}),km=mode==='vacuum'||!p.magnusEnabled?0:p.magnusK*(p.density/1.225)*(5/p.mass);
+return {x:s[0],y:s[1],z:s[2],vx:s[3],vy:s[4],vz:s[5],qw:q[0],qx:q[1],qy:q[2],qz:q[3],nx:n.x,ny:n.y,nz:n.z,spinRps:spinAx/(2*Math.PI),tiltRate:Math.hypot(s[10],s[11],s[12]),attackDeg:Math.acos(cosA)/DEG,airSpeed:us,magnusA:km*Math.hypot(c.x,c.y,c.z),t};
+}
+function landingInfo(end,netHit,p,landed){
+if(!landed)return {label:'未触地（达积分上限）',tone:'warn',sub:'轨迹尚未到达地面'};const half=p.courtType==='singles'?2.59:3.05;
+if(netHit&&end.y<0.08)return {label:'触网后落己方',tone:'bad',sub:'球网碰撞按简化模型处理'};if(end.y<=0)return {label:'未过网／落己方',tone:'bad',sub:'落点在发射方半场'};
+const longOut=end.y>6.7+1e-8,sideOut=Math.abs(end.x)>half+1e-8;if(!longOut&&!sideOut)return {label:'对方界内',tone:'good',sub:`按${p.courtType==='singles'?'单打':'双打'}边界`};const r=[];if(longOut)r.push('超过对方底线');if(sideOut)r.push(end.x>0?'超出右侧边线':'超出左侧边线');return {label:'出界',tone:'bad',sub:r.join(' · ')};
+}
+
+function simulate(inputParams,options={}){
+const p={...DEFAULTS,...inputParams};if(options.netCollision!==undefined)p.netCollision=options.netCollision;const mode=options.mode||'actual',dragFactor=mode==='vacuum'?0:1,dt=options.dt||p.stepDt||0.001,maxTime=options.maxTime||15;
+let s=initialState(p),t=0,maxZ=LAUNCH.z,first=makePoint(s,0,p,mode),points=[first],landed=false,endPoint=first,landingSpeed=Math.hypot(s[3],s[4],s[5]),netHit=false,netCrossZ=null,netCrossX=null,netCrossT=null,netClearance=null,netAround=false,n=0;
+while(t<maxTime&&!landed){
+const prev=s.slice(),k1=derivatives(s,t,p,mode,dragFactor),s2=s.map((v,i)=>v+dt*k1[i]/2),k2=derivatives(s2,t+dt/2,p,mode,dragFactor),s3=s.map((v,i)=>v+dt*k2[i]/2),k3=derivatives(s3,t+dt/2,p,mode,dragFactor),s4=s.map((v,i)=>v+dt*k3[i]),k4=derivatives(s4,t+dt,p,mode,dragFactor);
+const next=s.map((v,i)=>v+dt*(k1[i]+2*k2[i]+2*k3[i]+k4[i])/6),nq=qNorm([next[6],next[7],next[8],next[9]]);next[6]=nq[0];next[7]=nq[1];next[8]=nq[2];next[9]=nq[3];maxZ=Math.max(maxZ,next[2]);
+if(netCrossZ===null&&prev[1]<0&&next[1]>=0){const f=prev[1]/(prev[1]-next[1]);netCrossZ=prev[2]+f*(next[2]-prev[2]);netCrossX=prev[0]+f*(next[0]-prev[0]);netCrossT=t+f*dt;const nh=netHeightAt(netCrossX);netAround=Math.abs(netCrossX)>3.05;if(!netAround)netClearance=netCrossZ-nh;
+if(p.netCollision&&!netAround&&netCrossZ<nh){netHit=true;const cs=prev.map((v,i)=>v+f*(next[i]-v));cs[1]=0;cs[2]=Math.max(0,netCrossZ);const cp=makePoint(cs,netCrossT,p,mode);cp.x=netCrossX;cp.y=0;points.push(cp);next[0]=netCrossX;next[1]=0.004;next[2]=Math.max(0.02,netCrossZ);next[3]*=0.12;next[4]=-0.32;next[5]=Math.min(0,next[5])*0.08;for(const j of [10,11,12,13])next[j]*=0.4;}}
+if(next[2]<=0){const lf=clamp(prev[2]/Math.max(1e-12,prev[2]-next[2]),0,1),es=prev.map((v,i)=>v+lf*(next[i]-prev[i])),lt=t+lf*dt;es[2]=0;endPoint=makePoint(es,lt,p,mode);points.push(endPoint);landingSpeed=Math.hypot(es[3],es[4],es[5]);landed=true;t=lt;break;}
+s=next;t+=dt;n++;if(t<0.2||n%4===0)points.push(makePoint(s,t,p,mode));if(points.length>30000)break;
+}
+if(!landed){endPoint=makePoint(s,t,p,mode);points.push(endPoint);landingSpeed=Math.hypot(s[3],s[4],s[5]);}
+const range=Math.hypot(endPoint.x-LAUNCH.x,endPoint.y-LAUNCH.y),info=landingInfo(endPoint,netHit,p,landed);
+return {points,end:endPoint,landed,landingSpeed,apex:maxZ,range,netHit,netCrossZ,netCrossX,netCrossT,netClearance,netAround,time:t,info,params:p,mode};
+}
+function sampleAt(result,time){
+const pts=result.points;if(time<=0)return {...pts[0]};if(time>=result.time)return {...pts[pts.length-1]};let lo=0,hi=pts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(pts[m].t<=time)lo=m;else hi=m;}
+const a=pts[lo],b=pts[hi],f=(time-a.t)/Math.max(1e-9,b.t-a.t),mix=k=>a[k]+f*(b[k]-a[k]),q=qNorm([mix('qw'),mix('qx'),mix('qy'),mix('qz')]),n=qRotate(q,{x:0,y:0,z:1});
+return {x:mix('x'),y:mix('y'),z:mix('z'),vx:mix('vx'),vy:mix('vy'),vz:mix('vz'),qw:q[0],qx:q[1],qy:q[2],qz:q[3],nx:n.x,ny:n.y,nz:n.z,spinRps:mix('spinRps'),tiltRate:mix('tiltRate'),attackDeg:mix('attackDeg'),airSpeed:mix('airSpeed'),magnusA:mix('magnusA'),t:time};
+}
+function qFromPoint(p){return qNorm([p.qw,p.qx,p.qy,p.qz]);}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function shadeHex(hex,f){const n=parseInt(hex.slice(1),16),r=clamp(Math.round((n>>16)*f),0,255),g=clamp(Math.round(((n>>8)&255)*f),0,255),b=clamp(Math.round((n&255)*f),0,255);return `rgb(${r},${g},${b})`;}
+class SceneRenderer{
+constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.w=1;this.h=1;this.dpr=1;this.camera={target:{x:0,y:0,z:1.3},yaw:0.48,pitch:0.55,distance:20.5};this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);}
+resize(){const r=this.canvas.getBoundingClientRect();this.dpr=Math.min(2,window.devicePixelRatio||1);this.w=Math.max(1,r.width);this.h=Math.max(1,r.height);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);}
+setView(name){const c=this.camera;if(name==='perspective')Object.assign(c,{target:{x:0,y:0,z:1.3},yaw:0.48,pitch:0.55,distance:20.5});if(name==='top')Object.assign(c,{target:{x:0,y:0,z:0},yaw:0,pitch:1.535,distance:22.5});if(name==='side')Object.assign(c,{target:{x:0,y:0,z:1.2},yaw:Math.PI/2,pitch:0.18,distance:19});document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));}
+updateBasis(){const c=this.camera,cp=Math.cos(c.pitch),sp=Math.sin(c.pitch),pos={x:c.target.x+c.distance*Math.sin(c.yaw)*cp,y:c.target.y-c.distance*Math.cos(c.yaw)*cp,z:c.target.z+c.distance*sp},forward=vNorm(vSub(c.target,pos)),right=vNorm(vCross(forward,{x:0,y:0,z:1})),up=vNorm(vCross(right,forward));this.cam={pos,forward,right,up,focal:this.h/(2*Math.tan(22*DEG))};}
+project(p){const d=vSub(p,this.cam.pos),z=vDot(d,this.cam.forward);if(z<0.15)return {visible:false,x:0,y:0,scale:0};const x=vDot(d,this.cam.right),y=vDot(d,this.cam.up),f=this.cam.focal/z;return {x:this.w/2+x*f,y:this.h*0.52-y*f,scale:f,visible:true};}
+poly(points,fill,stroke=null,lw=1){const pr=points.map(p=>this.project(p));if(pr.some(p=>!p.visible))return;const ctx=this.ctx;ctx.beginPath();ctx.moveTo(pr[0].x,pr[0].y);for(let i=1;i<pr.length;i++)ctx.lineTo(pr[i].x,pr[i].y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
+line3(a,b,color,width=1,alpha=1,dash=[]){const pa=this.project(a),pb=this.project(b);if(!pa.visible||!pb.visible)return;const ctx=this.ctx;ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.restore();}
+groundLine(x1,y1,x2,y2,width,color){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*width/2,ny=dx/l*width/2,z=0.012;this.poly([{x:x1+nx,y:y1+ny,z},{x:x2+nx,y:y2+ny,z},{x:x2-nx,y:y2-ny,z},{x:x1-nx,y:y1-ny,z}],color);}
+drawText3D(p,text,color='#fff',size=11,bg=null,dyPx=0){const q=this.project(p);if(!q.visible)return;const ctx=this.ctx,x=q.x,y=q.y+dyPx;ctx.save();ctx.font=`${size}px "Segoe UI","Microsoft YaHei",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';if(bg){const m=ctx.measureText(text).width;roundRect(ctx,x-m/2-6,y-size/2-4,m+12,size+8,5);ctx.fillStyle=bg;ctx.fill();}ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();}
+drawRing(center,radius,fill,stroke){const pts=[];for(let i=0;i<32;i++){const a=i*Math.PI/16;pts.push({x:center.x+Math.cos(a)*radius,y:center.y+Math.sin(a)*radius,z:center.z});}this.poly(pts,fill,stroke,1.5);}
+drawCourt(){this.poly([{x:-25,y:-25,z:-0.06},{x:25,y:-25,z:-0.06},{x:25,y:25,z:-0.06},{x:-25,y:25,z:-0.06}],'#0c1824');for(let x=-20;x<=20;x+=2)this.line3({x,y:-20,z:-0.04},{x,y:20,z:-0.04},'#263d4e',0.7,0.28);for(let y=-20;y<=20;y+=2)this.line3({x:-20,y,z:-0.04},{x:20,y,z:-0.04},'#263d4e',0.7,0.28);
+this.poly([{x:-5.3,y:-8.8,z:-0.02},{x:5.3,y:-8.8,z:-0.02},{x:5.3,y:8.8,z:-0.02},{x:-5.3,y:8.8,z:-0.02}],'#173d58','#2b5b77',1);this.poly([{x:-3.05,y:-6.7,z:0},{x:3.05,y:-6.7,z:0},{x:3.05,y:6.7,z:0},{x:-3.05,y:6.7,z:0}],'#237a7d');
+const lc='#e8f4ef';for(const y of [-6.7,6.7])this.groundLine(-3.05,y,3.05,y,0.04,lc);for(const x of [-3.05,-2.59,2.59,3.05])this.groundLine(x,-6.7,x,6.7,0.04,lc);for(const y of [-5.94,-1.98,1.98,5.94])this.groundLine(-3.05,y,3.05,y,0.04,lc);this.groundLine(0,-6.7,0,-1.98,0.04,lc);this.groundLine(0,1.98,0,6.7,0.04,lc);}
+drawNet(){const top=[];for(let i=0;i<=20;i++){const x=-3.05+6.1*i/20;top.push({x,y:0,z:netHeightAt(x)});}this.poly([{x:-3.05,y:0,z:0},{x:3.05,y:0,z:0},{x:3.05,y:0,z:1.55},{x:0,y:0,z:1.524},{x:-3.05,y:0,z:1.55}],'rgba(7,19,29,.52)','rgba(182,217,224,.2)',1);for(let x=-3;x<=3.001;x+=0.25)this.line3({x,y:0,z:0.02},{x,y:0,z:netHeightAt(x)-0.02},'#a6c7cf',0.6,0.24);for(let i=0;i<top.length-1;i++)this.line3(top[i],top[i+1],'#f4f7f2',2.2,0.95);for(const x of [-3.05,3.05]){this.line3({x,y:0,z:0},{x,y:0,z:1.55},'#d8e4e8',3.5,0.95);this.drawRing({x,y:0,z:0.01},0.15,'rgba(230,240,242,.3)','#d8e4e8');}}
+drawLaunch(){this.line3({x:LAUNCH.x,y:LAUNCH.y,z:0},{x:LAUNCH.x,y:LAUNCH.y,z:LAUNCH.z},'#f6c453',1.8,0.55,[4,4]);this.drawRing({x:LAUNCH.x,y:LAUNCH.y,z:0.02},0.24,'rgba(246,196,83,.15)','#f6c453');this.drawText3D({x:LAUNCH.x-0.15,y:LAUNCH.y-0.2,z:LAUNCH.z+0.5},'固定发射点','#f8d67e',10,'rgba(10,20,29,.8)');}
+drawCurve(result,color,width,alpha=1,dash=[]){const ctx=this.ctx,vac=result.mode==='vacuum';ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);ctx.beginPath();let pen=false;for(const p of result.points){const inside=Math.abs(p.x)<(vac?8:15)&&Math.abs(p.y)<(vac?9:17)&&p.z>-0.2&&p.z<(vac?14:21);if(!inside){pen=false;continue;}const q=this.project(p);if(!q.visible){pen=false;continue;}if(!pen){ctx.moveTo(q.x,q.y);pen=true;}else ctx.lineTo(q.x,q.y);}ctx.stroke();ctx.restore();}
+drawTrajectory(result,color,width,alpha=1,dash=[],glow=false){if(glow)this.drawCurve(result,color,width+8,0.12,[]);this.drawCurve(result,color,width,alpha,dash);}
+drawScreenLabel(x,y,text,color){const ctx=this.ctx;ctx.save();ctx.font='10px sans-serif';const w=ctx.measureText(text).width+14;x=clamp(x,80,this.w-80);y=clamp(y,40,this.h-35);ctx.fillStyle='rgba(7,16,25,.88)';roundRect(ctx,x-w/2,y-11,w,22,6);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y);ctx.restore();}
+drawProgressAndPosition(){const result=results.main,t=clamp(simTime,0,result.time),s=sampleAt(result,t),partial={...result,points:result.points.filter(p=>p.t<=t)};partial.points.push(s);this.drawTrajectory(partial,'#f6c453',3.4,1,[],true);this.line3({x:s.x,y:s.y,z:0.02},s,'#f6c453',1.2,0.55,[3,4]);this.drawRing({x:s.x,y:s.y,z:0.035},0.17,'rgba(246,196,83,.22)','#f6c453');const q=this.project(s);if(q.visible){const ctx=this.ctx;ctx.save();ctx.shadowColor='#f6c453';ctx.shadowBlur=12;ctx.fillStyle='#fff3c4';ctx.strokeStyle='#f6c453';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(q.x,q.y,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();this.drawScreenLabel(q.x+65,q.y-28,`t=${fmt(t,3)} s  (${fmt(s.x,2)}, ${fmt(s.y,2)}, ${fmt(s.z,2)})`,'#f6c453');}}
+drawLanding(result,color,label,emphasis=false){const e=result.end;if(Math.abs(e.x)>15||Math.abs(e.y)>17){this.drawEdgeTag(`${label} (${fmt(e.x,1)}, ${fmt(e.y,1)})`,color,e);return;}this.drawRing({x:e.x,y:e.y,z:0.03},emphasis?0.27:0.18,emphasis?'rgba(246,196,83,.25)':'rgba(255,255,255,.07)',color);this.drawText3D({x:e.x,y:e.y,z:0.5},label,color,emphasis?11:10,'rgba(8,18,27,.86)',emphasis?-30:18);}
+drawEdgeTag(text,color,p){const q=this.project(p),x=clamp(q.x,105,this.w-105),y=clamp(q.y,90,this.h-80),ctx=this.ctx;ctx.save();ctx.font='10px sans-serif';const w=ctx.measureText(text).width+14;ctx.fillStyle='rgba(7,16,25,.88)';roundRect(ctx,x-w/2,y-12,w,24,6);ctx.fill();ctx.strokeStyle=color;ctx.stroke();ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x,y);ctx.restore();}
+drawAxes(){const b={x:-4.4,y:-7.6,z:0.06};for(const a of [{v:{x:1,y:0,z:0},c:'#ff8d87',t:'x'},{v:{x:0,y:1,z:0},c:'#77d9ff',t:'y'},{v:{x:0,y:0,z:1},c:'#9bf0bd',t:'z'}]){const e={x:b.x+a.v.x*0.8,y:b.y+a.v.y*0.8,z:b.z+a.v.z*0.8};this.line3(b,e,a.c,2,0.85);const p=this.project(e);if(p.visible){this.ctx.fillStyle=a.c;this.ctx.font='bold 11px sans-serif';this.ctx.fillText(a.t,p.x+3,p.y);}}}
+render(){this.updateBasis();const ctx=this.ctx;ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,this.w,this.h);const grad=ctx.createRadialGradient(this.w*0.5,this.h*0.36,10,this.w*0.5,this.h*0.45,this.w*0.7);grad.addColorStop(0,'#183248');grad.addColorStop(1,'#09131f');ctx.fillStyle=grad;ctx.fillRect(0,0,this.w,this.h);this.drawCourt();this.drawLaunch();
+for(const s of snapshots)if(s.visible){this.drawTrajectory(s.result,s.color,1.8,0.75,[6,4]);this.drawLanding(s.result,s.color,s.name,false);}if(ui.showRefWind){this.drawTrajectory(results.refWind,'#54d2c8',2,0.85,[7,5]);this.drawLanding(results.refWind,'#54d2c8','无风基准');}if(ui.showRefMagnus){this.drawTrajectory(results.refMagnus,'#6ee7a8',2,0.85,[4,5]);this.drawLanding(results.refMagnus,'#6ee7a8','无马格努斯');}if(ui.showRefVac){this.drawTrajectory(results.refVac,'#c49bff',1.8,0.8,[3,6]);this.drawLanding(results.refVac,'#c49bff','真空落点');}
+if(ui.showRefWind)this.line3(results.refWind.end,results.main.end,'#f6c453',1.4,0.7,[4,4]);if(ui.showRefMagnus)this.line3(results.refMagnus.end,results.main.end,'#6ee7a8',1.4,0.8,[3,4]);this.drawNet();this.drawTrajectory(results.main,'#f6c453',2,0.22,[]);this.drawLanding(results.main,'#f6c453',results.main.info.label,true);this.drawProgressAndPosition();this.drawAxes();}
+}
+class FollowRenderer{
+constructor(canvas,dial){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.dial=dial;this.dctx=dial.getContext('2d');this.w=1;this.h=1;this.dpr=1;this.zoom=1;this.resize();new ResizeObserver(()=>this.resize()).observe(canvas.parentElement);}
+resize(){const r=this.canvas.getBoundingClientRect();this.dpr=Math.min(2,window.devicePixelRatio||1);this.w=Math.max(1,r.width);this.h=Math.max(1,r.height);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);}
+cameraBasis(mode,s,p){
+const n={x:s.nx,y:s.ny,z:s.nz},w=windAt(s.x,s.y,s.z,s.t,p),u={x:s.vx-w.x,y:s.vy-w.y,z:s.vz-w.z},uHat=vNorm(Math.hypot(u.x,u.y,u.z)>1e-6?u:{x:0,y:1,z:0});let right,up,back;
+if(mode==='air'){right=uHat;let up0=vSub({x:0,y:0,z:1},vScale(right,right.z));if(Math.hypot(up0.x,up0.y,up0.z)<1e-4)up0={x:0,y:1,z:0};up=vNorm(vSub(up0,vScale(right,vDot(up0,right))));back=vNorm(vCross(right,up));}
+else if(mode==='world'){right={x:1,y:0,z:0};up={x:0,y:0,z:1};back=vNorm(vCross(right,up));}
+else{back=vScale(n,-1);let up0=vSub({x:0,y:0,z:1},vScale(n,n.z));if(Math.hypot(up0.x,up0.y,up0.z)<1e-4)up0={x:1,y:0,z:0};up=vNorm(vSub(up0,vScale(back,vDot(up0,back))));right=vNorm(vCross(up,back));up=vNorm(vCross(back,right));}
+return {right,up,back,uHat,u,n,scale:Math.min(this.w,this.h)*0.82/0.105*this.zoom};
+}
+projectOffset(d,cam){const x=vDot(d,cam.right),y=vDot(d,cam.up),z=vDot(d,cam.back);return {x:this.w*0.48+x*cam.scale,y:this.h*0.55-y*cam.scale,z,visible:true};}
+addFrustum(items,q,cam,z0,r0,z1,r1,color,alpha=1,seg=24,scale=1,cap=true){for(let i=0;i<seg;i++){const a0=i*2*Math.PI/seg,a1=(i+1)*2*Math.PI/seg;const local=[{x:Math.cos(a0)*r0*scale,y:Math.sin(a0)*r0*scale,z:z0},{x:Math.cos(a1)*r0*scale,y:Math.sin(a1)*r0*scale,z:z0},{x:Math.cos(a1)*r1*scale,y:Math.sin(a1)*r1*scale,z:z1},{x:Math.cos(a0)*r1*scale,y:Math.sin(a0)*r1*scale,z:z1}];this.pushPoly(items,local,q,cam,color,alpha,true);}if(cap){const top=[];for(let i=0;i<seg;i++){const a=i*2*Math.PI/seg;top.push({x:Math.cos(a)*r1*scale,y:Math.sin(a)*r1*scale,z:z1});}this.pushPoly(items,top,q,cam,color,alpha,true);}}
+pushPoly(items,local,q,cam,color,alpha=1,outline=false){const world=local.map(v=>qRotate(q,v)),pts=world.map(v=>this.projectOffset(v,cam)),depth=pts.reduce((a,p)=>a+p.z,0)/pts.length,n=cam?this.faceNormal(world):null,light=vNorm(vAdd(vAdd(vScale(cam.back,0.65),vScale(cam.up,0.7)),vScale(cam.right,-0.35))),f=n?0.4+0.6*Math.abs(vDot(n,light)):1;items.push({type:'poly',pts,depth,color:shadeHex(color,f),alpha,outline});}
+pushLine(items,local,q,cam,color,width=1,alpha=1){const world=local.map(v=>qRotate(q,v)),pts=world.map(v=>this.projectOffset(v,cam)),depth=pts.reduce((a,p)=>a+p.z,0)/pts.length;items.push({type:'line',pts,depth,color,width,alpha});}
+addHemisphere(items,q,cam,zCenter,r,color,seg=28,rings=6){for(let j=0;j<rings;j++){const a0=j/rings*Math.PI/2,a1=(j+1)/rings*Math.PI/2,z0=zCenter+r*Math.sin(a0),z1=zCenter+r*Math.sin(a1),r0=r*Math.cos(a0),r1=Math.max(0.0006,r*Math.cos(a1));this.addFrustum(items,q,cam,z0,r0,z1,r1,color,1,seg,1,false);}}
+addFeather(items,q,cam,a,color,rScale,isMarker){const S=SHUTTLE_SPEC,z0=S.baseJoinZ,z2=z0-S.featherLengthM,z1=(z0+z2)/2,rT=S.tipRadiusM*rScale,rM=(S.neckRadiusM+rT)/2;const steps=[{z:z0,r:S.neckRadiusM,ang:a,w:0.2},{z:z1,r:rM,ang:a+0.035,w:0.22},{z:z2,r:rT,ang:a+0.075,w:0.235}];const pt=(s,side)=>{const ang=s.ang+side*s.w;return {x:Math.cos(ang)*s.r,y:Math.sin(ang)*s.r,z:s.z};};for(let k=0;k<2;k++){const A=steps[k],B=steps[k+1];this.pushPoly(items,[pt(A,-1),pt(A,1),pt(B,1),pt(B,-1)],q,cam,color,0.94,true);}const shaft=steps.map(s=>({x:Math.cos(s.ang)*s.r*1.006,y:Math.sin(s.ang)*s.r*1.006,z:s.z}));this.pushLine(items,shaft,q,cam,isMarker?'#8a651f':'#9ca5a4',isMarker?1.8:1.15,0.95);}
+faceNormal(v){if(v.length<3)return {x:0,y:0,z:1};return vNorm(vCross(vSub(v[1],v[0]),vSub(v[2],v[0])));}
+drawArrow2D(a,b,color,label=''){const ctx=this.ctx,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-9*Math.cos(ang-0.45),b.y-9*Math.sin(ang-0.45));ctx.lineTo(b.x-9*Math.cos(ang+0.45),b.y-9*Math.sin(ang+0.45));ctx.closePath();ctx.fill();if(label){ctx.font='10px sans-serif';ctx.fillText(label,b.x+5,label==='气流'?b.y+14:b.y-5);}ctx.restore();}
+render(mode,s,p){
+const ctx=this.ctx,q=qFromPoint(s),cam=this.cameraBasis(mode,s,p);ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,this.w,this.h);const bg=ctx.createRadialGradient(this.w*0.48,this.h*0.5,8,this.w*0.5,this.h*0.5,this.w*0.65);bg.addColorStop(0,'#1d3a4c');bg.addColorStop(1,'#09131f');ctx.fillStyle=bg;ctx.fillRect(0,0,this.w,this.h);
+// Reference grid and angle ring in view plane.
+ctx.save();ctx.strokeStyle='rgba(100,150,175,.12)';ctx.lineWidth=1;for(let r=40;r<Math.max(this.w,this.h);r+=40){ctx.beginPath();ctx.arc(this.w*0.48,this.h*0.55,r,0,Math.PI*2);ctx.stroke();}ctx.restore();
+const items=[],def=skirtDeflection(s.spinRps,s.attackDeg,p),rScale=1+def;
+// BWF-rule rounded cork base (27 mm diameter) with thin leather wrap appearance.
+const zJoin=SHUTTLE_SPEC.baseJoinZ,zTip=zJoin-SHUTTLE_SPEC.featherLengthM,rBase=SHUTTLE_SPEC.baseRadiusM,zCenter=zJoin+0.0115;this.addFrustum(items,q,cam,zJoin,rBase,zCenter,rBase,'#c79b62',1,30,1,false);this.addHemisphere(items,q,cam,zCenter,rBase,'#d5ae78',30,7);this.addFrustum(items,q,cam,zJoin-0.001,rBase*1.02,zJoin+0.003,rBase*1.02,'#8e6842',1,30,1,false);
+// Inner skirt cone plus 16 curved, overlapping feather vanes and individual shafts.
+this.addFrustum(items,q,cam,zTip,SHUTTLE_SPEC.tipRadiusM*rScale*0.95,zJoin,SHUTTLE_SPEC.neckRadiusM,'#b8c2c0',0.32,16,1,false);
+for(let i=0;i<SHUTTLE_SPEC.feathers;i++){const a=i*2*Math.PI/SHUTTLE_SPEC.feathers,color=i===0?'#f6c453':i===4?'#54d2c8':i%2?'#e5eae8':'#f6f3ec';this.addFeather(items,q,cam,a,color,rScale,i===0||i===4);}
+const rAt=z=>{const f=(zJoin-z)/SHUTTLE_SPEC.featherLengthM;return SHUTTLE_SPEC.neckRadiusM+(SHUTTLE_SPEC.tipRadiusM*rScale-SHUTTLE_SPEC.neckRadiusM)*f;};for(const z of [0.003,0.011,0.016])this.addFrustum(items,q,cam,z,rAt(z)*1.025,z+0.0022,rAt(z)*1.025,'#a27d4f',1,30,1,false);
+items.sort((a,b)=>a.depth-b.depth);for(const it of items){ctx.save();ctx.globalAlpha=it.alpha;if(it.type==='line'){ctx.strokeStyle=it.color;ctx.lineWidth=it.width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(it.pts[0].x,it.pts[0].y);for(let i=1;i<it.pts.length;i++)ctx.lineTo(it.pts[i].x,it.pts[i].y);ctx.stroke();ctx.restore();continue;}ctx.beginPath();ctx.moveTo(it.pts[0].x,it.pts[0].y);for(let i=1;i<it.pts.length;i++)ctx.lineTo(it.pts[i].x,it.pts[i].y);ctx.closePath();ctx.fillStyle=it.color;ctx.fill();if(it.outline){ctx.strokeStyle='rgba(40,52,58,.3)';ctx.lineWidth=0.7;ctx.stroke();}ctx.restore();}
+// Axis and airflow arrows.
+const c0=this.projectOffset({x:0,y:0,z:0},cam),pN=this.projectOffset(vScale(cam.n,0.06),cam),pU=this.projectOffset(vScale(cam.uHat,0.068),cam);this.drawArrow2D(c0,pN,'#f6c453','球头 n');this.drawArrow2D(c0,pU,'#54d2c8','气流');
+// Angle arc between airflow and nose axis.
+const ang=Math.acos(clamp(vDot(cam.uHat,cam.n),-1,1));if(ang>0.03){ctx.save();ctx.strokeStyle='rgba(255,173,102,.85)';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<=20;i++){const t=i/20;let dir;if(ang>Math.PI-0.001)dir=cam.n;else dir=vNorm(vAdd(vScale(cam.uHat,Math.sin((1-t)*ang)/Math.sin(ang)),vScale(cam.n,Math.sin(t*ang)/Math.sin(ang))));const pt=this.projectOffset(vScale(dir,0.047),cam);if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);}ctx.stroke();ctx.restore();}
+ctx.save();ctx.fillStyle='#b8cbd5';ctx.font='10px sans-serif';ctx.fillText(`静态：16片 · 羽长64 mm · 端圆Ø64 mm · 总长89 mm ｜ 当前离心外扩 +${(def*100).toFixed(1)}%`,12,this.h-56);ctx.restore();this.drawDial(q,cam.n,p,s);
+}
+drawDial(q,n,p,s){
+const ctx=this.dctx,W=this.dial.width,H=this.dial.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(8,20,30,.9)';ctx.beginPath();ctx.arc(W/2,H/2,88,0,Math.PI*2);ctx.fill();let up=vSub({x:0,y:0,z:1},vScale(n,n.z));if(Math.hypot(up.x,up.y,up.z)<1e-4)up={x:1,y:0,z:0};const e1=vNorm(up),e2=vCross(n,e1),cx=W/2,cy=H/2;
+ctx.strokeStyle='#4a687a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,72,0,Math.PI*2);ctx.stroke();
+for(let i=0;i<16;i++){const a=i*Math.PI/8,ptLocal=vAdd(vScale({x:Math.cos(a),y:Math.sin(a),z:0},66),{x:0,y:0,z:0}),rot=qRotate(q,{x:Math.cos(a),y:Math.sin(a),z:0}),x=vDot(rot,e1),y=vDot(rot,e2),inner=qRotate(q,{x:Math.cos(a)*0.38,y:Math.sin(a)*0.38,z:0});ctx.strokeStyle=i===0?'#f6c453':i===4?'#54d2c8':'#d9e5e8';ctx.lineWidth=i===0||i===4?5:3;ctx.beginPath();ctx.moveTo(cx+vDot(inner,e1)*66,cy-vDot(inner,e2)*66);ctx.lineTo(cx+x*66,cy-y*66);ctx.stroke();}
+ctx.fillStyle='#c99b63';ctx.beginPath();ctx.arc(cx,cy,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f6c453';ctx.beginPath();ctx.arc(cx+16,cy,4,0,Math.PI*2);ctx.fill();
+$('dialLabel').textContent=`轴向 ${signed(s.spinRps,1)} r/s`;
+}
+}
+const controlEls={};
+function buildControls(){
+for(const [cid,defs] of Object.entries(CONTROL_DEFS)){const host=$(cid);for(const d of defs){const wrap=document.createElement('div');wrap.className='control';const top=document.createElement('div');top.className='control-top';const label=document.createElement('label');label.htmlFor='range_'+d.key;label.textContent=d.label;top.append(label);const row=document.createElement('div');row.className='control-inputs';const range=document.createElement('input');range.type='range';range.id='range_'+d.key;range.min=d.min;range.max=d.max;range.step=d.step;range.value=params[d.key];const numWrap=document.createElement('span');const num=document.createElement('input');num.type='number';num.min=d.min;num.max=d.max;num.step=d.step;num.value=params[d.key];num.setAttribute('aria-label',d.label+'数值');const unit=document.createElement('span');unit.className='unit';unit.textContent=d.unit;numWrap.append(num,unit);row.append(range,numWrap);const sub=document.createElement('div');sub.className='control-sub';wrap.append(top,row,sub);host.appendChild(wrap);
+const updateSub=()=>sub.textContent=d.sub();const apply=(raw,fromNum)=>{let v=parseFloat(raw);if(!Number.isFinite(v))return;v=clamp(v,Number(d.min),Number(d.max));params[d.key]=v;range.value=v;if(!fromNum)num.value=v;else num.value=v;markCustomPreset();scheduleRecompute();updateSub();};range.addEventListener('input',()=>apply(range.value,false));num.addEventListener('change',()=>{apply(num.value,true);num.value=params[d.key];updateSub();});controlEls[d.key]={range,num,updateSub};updateSub();}}
+$('dragModelSelect').addEventListener('change',e=>{params.dragModel=e.target.value;markCustomPreset();scheduleRecompute();});$('courtTypeSelect').addEventListener('change',e=>{params.courtType=e.target.value;markCustomPreset();scheduleRecompute();});$('impactModeSelect').addEventListener('change',e=>{params.impactMode=e.target.value;markCustomPreset();syncControls();scheduleRecompute();});$('netCollisionToggle').addEventListener('change',e=>{params.netCollision=e.target.checked;markCustomPreset();scheduleRecompute();});$('magnusEnabledToggle').addEventListener('change',e=>{params.magnusEnabled=e.target.checked;markCustomPreset();scheduleRecompute();});
+}
+function syncControls(){for(const [k,e] of Object.entries(controlEls)){e.range.value=params[k];e.num.value=params[k];e.updateSub();}const dis=params.impactMode==='normal';if(controlEls.brushStrength){controlEls.brushStrength.range.disabled=dis;controlEls.brushStrength.num.disabled=dis;}$('dragModelSelect').value=params.dragModel;$('courtTypeSelect').value=params.courtType;$('impactModeSelect').value=params.impactMode;$('netCollisionToggle').checked=params.netCollision;$('magnusEnabledToggle').checked=params.magnusEnabled;}
+function buildPresets(){const host=$('presetGrid');for(const p of PRESETS){const b=document.createElement('button');b.className='preset';b.textContent=p.name;b.dataset.preset=p.id;b.addEventListener('click',()=>selectPreset(p.id));host.appendChild(b);}}
+function markCustomPreset(id){document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.preset===id));}
+function selectPreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;params={...DEFAULTS,...p.patch};syncControls();markCustomPreset(id);recompute(true);}
+
+const ui={showRefWind:false,showRefMagnus:true,showRefVac:false},results={main:null,refMagnus:null,refWind:null,refVac:null};
+let params=Object.assign({},DEFAULTS),snapshots=[],snapshotCounter=0,simTime=0,playing=true,playRate=0.05,playLimit=null,lastFrame=performance.now(),recomputeQueued=false,followMode='air',currentSample=null;
+const renderer=new SceneRenderer($('scene')),followRenderer=new FollowRenderer($('followCanvas'),$('spinDial'));
+buildPresets();buildControls();params={...DEFAULTS};syncControls();markCustomPreset('standard');
+function computeAll(){results.main=simulate(params);results.refMagnus=simulate({...params,magnusEnabled:false});results.refWind=simulate({...params,windSpeed:0,verticalWind:0,gust:0});results.refVac=simulate({...params,windSpeed:0,windDir:90,verticalWind:0,gust:0},{mode:'vacuum',netCollision:false});}
+function scheduleRecompute(){if(recomputeQueued)return;recomputeQueued=true;requestAnimationFrame(()=>{recomputeQueued=false;recompute(false);});}
+function recompute(resetClock=true){computeAll();if(resetClock||simTime>results.main.time)simTime=0;playLimit=null;playing=true;$('playBtn').textContent='暂停';updateMetrics();syncScrub();updateCompass();}
+function updateCompass(){const a=params.windSpeed>0?params.windDir:0;$('compassArrow').setAttribute('transform',`rotate(${a} 50 50)`);$('compassArrow').style.opacity=params.windSpeed>0?1:0.2;$('compassText').innerHTML=[`风 ${fmt(params.windSpeed,1)} m/s`,params.windSpeed>0?`吹向 ${fmt(params.windDir,0)}°`:'水平无风',params.verticalWind?`垂直 ${signed(params.verticalWind,1)} m/s`:''].filter(Boolean).join('<br>');}
+function updateSpecBox(){const S=SHUTTLE_SPEC,m=params.mass,ok=m>=4.74&&m<=5.5,total=(S.baseLengthM+S.featherLengthM)*1000,status=ok?'符合 BWF 重量区间':'超出 BWF 区间（实验参数）',col=ok?'#6ee7a8':'#ffad66';$('specBox').innerHTML=`<b>BWF 2.2 天然羽毛球参考</b> · 16 片羽片 · 羽长 64 mm · 端圆 Ø64 mm · 球头 Ø27 mm（圆底）<br>质量 <b style="color:${col}">${fmt(m,2)} g</b>（规则 4.74–5.50 g）· <span style="color:${col}">${status}</span><br><small>静态总长 ${fmt(total,0)} mm（由部件推得，规则不单独规定总长）；当前二次阻力终端速度约 ${fmt(shuttleTerminalSpeed(params),2)} m/s</small>`;}
+function updateMetrics(){const m=results.main,r=results.refWind,rm=results.refMagnus;$('mLanding').textContent=`(${fmt(m.end.x,2)}, ${fmt(m.end.y,2)})`;$('mLandingSub').textContent=m.landed?'首次触地':'积分上限';$('mStatus').textContent=m.info.label;$('mStatusSub').textContent=m.info.sub;$('landingMetric').className='metric '+m.info.tone;
+const dx=m.end.x-r.end.x,dy=m.end.y-r.end.y;$('mWindShift').textContent=fmt(Math.hypot(dx,dy),2)+' m';$('mTime').textContent=fmt(m.time,3)+' s';$('mSpeed').textContent=`落地 ${fmt(m.landingSpeed,2)} m/s`;
+const mx=m.end.x-rm.end.x,my=m.end.y-rm.end.y;$('mMagnusShift').textContent=fmt(Math.hypot(mx,my),3)+' m';const t30=Math.min(0.03,m.time,rm.time),early=sampleAt(m,t30).z-sampleAt(rm,t30).z;$('mEarlyLift').textContent=signed(early,3)+' m';$('mEarlyLift').style.color=early>=0?'#6ee7a8':'#ffad66';$('mApex').textContent=fmt(m.apex,2)+' m';
+if(m.netAround){$('mNet').textContent='网柱外';$('mNetSub').textContent=`网线平面 x = ${fmt(m.netCrossX,2)} m`;}else if(m.netClearance!==null){$('mNet').textContent=signed(m.netClearance,3)+' m';$('mNetSub').textContent=(m.netHit?'触网 · ':'')+`网线处 ${fmt(m.netCrossZ,3)} m`;}else{$('mNet').textContent='未过网';$('mNetSub').textContent='未穿过 y = 0';}}
+function syncScrub(){updateSpecBox();const m=results.main,t=Math.min(simTime,m.time);$('timeScrub').max=Math.max(0.001,m.time);$('timeScrub').value=t;$('timeReadout').textContent=`${fmt(t,3)} / ${fmt(m.time,3)} s`;const s=sampleAt(m,t);currentSample=s;$('followAttack').textContent=fmt(s.attackDeg,2)+'°';$('followSpin').textContent=signed(s.spinRps,2)+' r/s';$('followTiltRate').textContent=fmt(s.tiltRate,1)+' rad/s';$('followAirSpeed').textContent=fmt(s.airSpeed,2)+' m/s';$('followMagnus').textContent=`马格努斯加速度 ${fmt(s.magnusA,1)} m/s²`;
+let phase=t<0.03?'初期快速翻转 / 瞬态强自旋':s.attackDeg>10?'气动回正 · 阻尼振荡':'球头基本对齐相对气流';if(s.z<0.05)phase='首次触地（飞行结束）';$('phaseBadge').textContent=phase;}
+
+$('playBtn').addEventListener('click',()=>{if(simTime>=results.main.time-1e-5||playLimit&&simTime>=playLimit-1e-5){simTime=0;playLimit=null;}playing=!playing;if(simTime===0)playing=true;$('playBtn').textContent=playing?'暂停':'播放';});
+$('timeScrub').addEventListener('input',e=>{simTime=parseFloat(e.target.value);playLimit=null;playing=false;$('playBtn').textContent='播放';syncScrub();});
+$('playSpeed').addEventListener('change',e=>{playRate=parseFloat(e.target.value);});
+$('refWindToggle').addEventListener('change',e=>{ui.showRefWind=e.target.checked;$('refWindLegend').style.display=e.target.checked?'':'none';});$('refMagnusToggle').addEventListener('change',e=>{ui.showRefMagnus=e.target.checked;$('refMagnusLegend').style.display=e.target.checked?'':'none';});$('refVacToggle').addEventListener('change',e=>{ui.showRefVac=e.target.checked;$('refVacLegend').style.display=e.target.checked?'':'none';});
+$('followViewMode').addEventListener('change',e=>{followMode=e.target.value;});
+$('replayEarlyBtn').addEventListener('click',()=>{simTime=0;playLimit=Math.min(0.2,results.main.time);playRate=0.05;$('playSpeed').value='0.05';playing=true;$('playBtn').textContent='暂停';});
+$('replayFullBtn').addEventListener('click',()=>{simTime=0;playLimit=null;playRate=0.05;$('playSpeed').value='0.05';playing=true;$('playBtn').textContent='暂停';});
+$('jump30Btn').addEventListener('click',()=>{simTime=Math.min(0.03,results.main.time);playLimit=null;playing=false;$('playBtn').textContent='播放';syncScrub();});
+$('resetParamsBtn').addEventListener('click',()=>selectPreset('standard'));$('resetCameraBtn').addEventListener('click',()=>renderer.setView('perspective'));document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>renderer.setView(b.dataset.view)));
+$('randomWindBtn').addEventListener('click',()=>{params.windSpeed=+(0.5+Math.random()*5).toFixed(1);params.windDir=Math.round(Math.random()*360);params.verticalWind=+((Math.random()-0.5)*1.2).toFixed(1);params.gust=+(Math.random()*1.2).toFixed(1);syncControls();markCustomPreset();recompute(true);toast('已生成随机风场');});
+$('modelInfoBtn').addEventListener('click',()=>$('modelDialog').showModal());$('closeModelBtn').addEventListener('click',()=>$('modelDialog').close());$('modelDialog').addEventListener('click',e=>{if(e.target===$('modelDialog'))$('modelDialog').close();});
+
+const pointers=new Map();let pinch=null;const sc=$('scene');sc.addEventListener('pointerdown',e=>{sc.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}});
+sc.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){const dx=e.clientX-old.x,dy=e.clientY-old.y;renderer.camera.yaw-=dx*0.006;renderer.camera.pitch=clamp(renderer.camera.pitch+dy*0.006,0.06,1.55);document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));}else if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch)renderer.camera.distance=clamp(renderer.camera.distance*pinch/Math.max(1,d),7,48);pinch=d;}});
+const endP=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;};sc.addEventListener('pointerup',endP);sc.addEventListener('pointercancel',endP);sc.addEventListener('wheel',e=>{e.preventDefault();renderer.camera.distance=clamp(renderer.camera.distance*Math.exp(e.deltaY*0.001),7,48);},{passive:false});sc.addEventListener('dblclick',()=>renderer.setView('perspective'));
+sc.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')renderer.camera.yaw-=0.08;if(e.key==='ArrowRight')renderer.camera.yaw+=0.08;if(e.key==='ArrowUp')renderer.camera.pitch=clamp(renderer.camera.pitch+0.06,0.06,1.55);if(e.key==='ArrowDown')renderer.camera.pitch=clamp(renderer.camera.pitch-0.06,0.06,1.55);if(e.key==='+'||e.key==='=')renderer.camera.distance=clamp(renderer.camera.distance*0.92,7,48);if(e.key==='-')renderer.camera.distance=clamp(renderer.camera.distance*1.08,7,48);});
+const fc=$('followCanvas');fc.addEventListener('wheel',e=>{e.preventDefault();followRenderer.zoom=clamp(followRenderer.zoom*Math.exp(-e.deltaY*0.001),0.55,2.2);},{passive:false});fc.addEventListener('dblclick',()=>followRenderer.zoom=1);
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();$('playBtn').click();}});
+
+const SNAP_COLORS=['#ff7d78','#66b9ff','#c49bff','#6ee7a8','#ffad66','#f48fb1'];
+function addSnapshot(){if(snapshots.length>=6){toast('最多 6 条对比轨迹');return;}snapshotCounter++;const label=`#${snapshotCounter}`;snapshots.push({id:snapshotCounter,name:label,color:SNAP_COLORS[(snapshotCounter-1)%SNAP_COLORS.length],params:{...params},result:simulate(params),visible:true});renderComparisonTable();toast('已固定当前轨迹');}
+function renderComparisonTable(){const host=$('comparisonWrap');host.textContent='';if(!snapshots.length){host.innerHTML='<div class="empty">还没有固定轨迹。调好参数后点“固定当前轨迹”。</div>';return;}const table=document.createElement('table'),tr0=document.createElement('tr');for(const h of ['标签','落点 (x,y)','判定','飞行时间','初自旋','操作']){const th=document.createElement('th');th.textContent=h;tr0.appendChild(th);}table.appendChild(tr0);
+snapshots.forEach((s,idx)=>{const tr=document.createElement('tr'),td=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=s.visible;cb.addEventListener('change',()=>s.visible=cb.checked);const dot=document.createElement('span');dot.className='color-dot';dot.style.background=s.color;const name=document.createElement('span');name.textContent=s.name;const meta=document.createElement('div');meta.className='snap-meta';meta.textContent=`v${fmt(s.params.speed,1)} θ${fmt(s.params.angle,0)} W${fmt(s.params.windSpeed,1)} ${s.params.impactMode} 擦${fmt(s.params.brushStrength,2)}`;td.append(cb,dot,name,meta);tr.appendChild(td);for(const v of [`(${fmt(s.result.end.x,2)}, ${fmt(s.result.end.y,2)})`,s.result.info.label,fmt(s.result.time,3)+' s',fmt(initialSpinRps(s.params),1)+' r/s']){const c=document.createElement('td');c.textContent=v;tr.appendChild(c);}const ops=document.createElement('td'),load=document.createElement('button'),del=document.createElement('button');load.className='btn small';load.textContent='载入';load.addEventListener('click',()=>{params={...s.params};syncControls();markCustomPreset();recompute(true);});del.className='btn small';del.style.marginLeft='4px';del.textContent='删';del.addEventListener('click',()=>{snapshots.splice(idx,1);renderComparisonTable();});ops.append(load,del);tr.appendChild(ops);table.appendChild(tr);});host.appendChild(table);}
+$('saveTrajectoryBtn').addEventListener('click',addSnapshot);
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$('exportCsvBtn').addEventListener('click',()=>{const rows=['series,t_s,x_m,y_m,z_m,vx_mps,vy_mps,vz_mps,nx,ny,nz,qw,qx,qy,qz,spin_rps,tilt_rate_radps,attack_deg,air_speed,magnus_a'];const add=(name,r)=>{for(const p of r.points)rows.push([name,p.t,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.nx,p.ny,p.nz,p.qw,p.qx,p.qy,p.qz,p.spinRps,p.tiltRate,p.attackDeg,p.airSpeed,p.magnusA].map(v=>typeof v==='number'?v.toFixed(7):v).join(','));};add('current',results.main);add('no_magnus',results.refMagnus);add('no_wind',results.refWind);add('vacuum',results.refVac);snapshots.forEach((s,i)=>add('saved_'+(i+1),s.result));downloadBlob(new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'}),'badminton_trajectories_and_spin.csv');toast('CSV 已导出');});
+$('exportPngBtn').addEventListener('click',()=>{const a=sc,b=followRenderer.canvas,out=document.createElement('canvas');out.width=a.width+b.width;out.height=Math.max(a.height,b.height)+50;const c=out.getContext('2d');c.fillStyle='#09111b';c.fillRect(0,0,out.width,out.height);c.drawImage(a,0,50);c.drawImage(b,a.width,50);c.fillStyle='#edf5f7';c.font=`${14*renderer.dpr}px sans-serif`;c.fillText(`初速 ${params.speed} m/s · 风 ${params.windSpeed} m/s · 左：飞行轨迹  右：跟拍本体姿态与自旋`,18,31);out.toBlob(b=>downloadBlob(b,'badminton_dual_view.png'),'image/png');toast('双视图已导出');});
+let toastTimer=null;function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
+function frame(now){const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;if(playing){simTime+=dt*playRate;const cap=playLimit||results.main.time;if(simTime>=cap){simTime=cap;playing=false;playLimit=null;$('playBtn').textContent=simTime>=results.main.time-1e-5?'重播':'播放';}syncScrub();}if(!currentSample)currentSample=sampleAt(results.main,simTime);renderer.render();followRenderer.render(followMode,currentSample,params);requestAnimationFrame(frame);}
+recompute(true);requestAnimationFrame(frame);
+
+function timeBelowAngle(r,deg,maxT=2){for(const p of r.points){if(p.t>maxT)break;if(p.attackDeg<=deg)return p.t;}return null;}
+function runSelfTests(){
+const checks=[],check=(name,ok,detail='')=>checks.push({name,ok:!!ok,detail});
+const calm=simulate({...DEFAULTS,windSpeed:0,netCollision:false}),wind=simulate({...DEFAULTS,windSpeed:5,windDir:90,netCollision:false});check('右向风使落点 x 增大',wind.end.x>calm.end.x+1,{base:calm.end.x,wind:wind.end.x});
+const zA=simulate({...DEFAULTS,resistance:0,magnusEnabled:false,windSpeed:0,netCollision:false}),zB=simulate({...DEFAULTS,resistance:0,magnusEnabled:false,windSpeed:12,windDir:137,netCollision:false});check('关闭平动阻力与马格努斯后风不再影响轨迹',Math.hypot(zA.end.x-zB.end.x,zA.end.y-zB.end.y)<1e-5);
+const slow=simulate({...DEFAULTS,...SPIN_NO_WIND,speed:10.4,angle:25,initialTilt:165,netCollision:false}),fast=simulate({...DEFAULTS,...SPIN_NO_WIND,speed:50,angle:5,initialTilt:165,netCollision:false}),ts=timeBelowAngle(slow,15),tf=timeBelowAngle(fast,15);check('更高相对速度使球轴更快回到气流方向',ts&&tf&&tf<ts*0.6,{slowT:ts,fastT:tf});
+const after=simulate({...DEFAULTS,...SPIN_NO_WIND,speed:20,angle:25,netCollision:false});check('普通飞行后段轴线基本对齐',sampleAt(after,Math.min(0.3,after.time)).attackDeg<12,{angle:sampleAt(after,Math.min(0.3,after.time)).attackDeg});
+const pN1={...DEFAULTS,speed:20,windSpeed:0,impactMode:'normal',brushStrength:0},pN2={...DEFAULTS,speed:20,windSpeed:0,impactMode:'normal',brushStrength:1.5},pFast={...DEFAULTS,speed:40,windSpeed:0,impactMode:'normal'};check('普通击球没有直接转速输入，初自旋只随气流条件变化',initialSpinRps(pN1)===initialSpinRps(pN2)&&Math.abs(initialSpinRps(pFast)-2*initialSpinRps(pN1))<1e-9,{a:initialSpinRps(pN1),b:initialSpinRps(pN2),fast:initialSpinRps(pFast)});
+const leftParams={...DEFAULTS,...SPIN_NO_WIND,speed:26,angle:20,initialTilt:100,tiltAzimuth:270,impactMode:'lh',brushStrength:1,flipFreqPerSpeed:9,spinTau:0.045},left=simulate(leftParams);let crossT=null;for(let i=1;i<left.points.length;i++){const a=left.points[i-1],b=left.points[i];if(a.spinRps<0&&b.spinRps>=0){crossT=a.t+(0-a.spinRps)*(b.t-a.t)/(b.spinRps-a.spinRps);break;}}check('反向初自旋自然穿过零点并转为正自然自旋',left.points[0].spinRps<-50&&crossT&&crossT>0.04&&crossT<0.18&&sampleAt(left,0.3).spinRps>0,{initial:left.points[0].spinRps,crossT,at300ms:sampleAt(left,0.3).spinRps});
+for(const id of ['rhSlice','lhSlice']){const pr=PRESETS.find(p=>p.id===id),r=simulate(pr.patch,{netCollision:false}),r0=simulate({...pr.patch,magnusEnabled:false},{netCollision:false}),t=Math.min(0.03,r.time),dz=sampleAt(r,t).z-sampleAt(r0,t).z;check(`${pr.name}前 30 ms 产生向上马格努斯偏移且随后对齐`,dz>0.005&&sampleAt(r,0.2).attackDeg<20,{dz30ms:dz,angleAt200ms:sampleAt(r,0.2).attackDeg});}
+const pDef={...DEFAULTS,skirtDeform:0.35};check('羽裙离心形变随转速平方增长',skirtDeflection(120,90,pDef)>10*skirtDeflection(20,90,pDef));
+const vA=simulate({...leftParams,magnusEnabled:true},{mode:'vacuum',netCollision:false}),vB=simulate({...leftParams,magnusEnabled:false},{mode:'vacuum',netCollision:false});check('真空中自旋与马格努斯不影响平动轨迹',Math.hypot(vA.end.x-vB.end.x,vA.end.y-vB.end.y)<1e-6);
+const mix={...DEFAULTS,...SPIN_NO_WIND,speed:26,angle:22,initialTilt:120,impactMode:'rh',brushStrength:1,netCollision:false},r1=simulate(mix,{dt:0.001}),r2=simulate(mix,{dt:0.0005}),err=Math.hypot(r1.end.x-r2.end.x,r1.end.y-r2.end.y);check('旋转轨迹 1 ms 与 0.5 ms 积分收敛',err<0.01,{errorM:err});
+check('四元数与轴线保持归一',r1.points.every(p=>Math.abs(Math.hypot(p.qw,p.qx,p.qy,p.qz)-1)<1e-6&&Math.abs(Math.hypot(p.nx,p.ny,p.nz)-1)<1e-6));
+const finite=PRESETS.every(pr=>{const r=simulate({...DEFAULTS,...pr.patch});return Number.isFinite(r.end.x)&&Number.isFinite(r.end.y)&&r.points.every(p=>Number.isFinite(p.spinRps)&&Number.isFinite(p.attackDeg));});check('全部预设轨迹与旋转状态有限',finite);
+check('已移除网球式直接转速参数',!('topSpin' in DEFAULTS)&&!document.getElementById('range_topSpin'));
+check('二次阻力与羽尖圆面积及质量自洽',shuttleTerminalSpeed(DEFAULTS)>6.4&&shuttleTerminalSpeed(DEFAULTS)<7.1&&shuttleTerminalSpeed({...DEFAULTS,mass:5.5})>shuttleTerminalSpeed({...DEFAULTS,mass:4.74}),{terminalDefault:shuttleTerminalSpeed(DEFAULTS),kDefault:shuttleBaseK(DEFAULTS)});
+const S=SHUTTLE_SPEC;check('静态几何满足 BWF 2.2 尺寸与默认质量范围',S.feathers===16&&S.featherLengthM>=0.062&&S.featherLengthM<=0.07&&S.tipDiameterM>=0.058&&S.tipDiameterM<=0.068&&S.baseDiameterM>=0.025&&S.baseDiameterM<=0.028&&DEFAULTS.mass>=4.74&&DEFAULTS.mass<=5.5,{featherMm:S.featherLengthM*1000,tipMm:S.tipDiameterM*1000,baseMm:S.baseDiameterM*1000});
+return {passed:checks.every(c=>c.ok),checks};
+}
+window.__lab={LAUNCH,COURT,SHUTTLE_SPEC,DEFAULTS,PRESETS,simulate,sampleAt,windAt,initialSpinRps,skirtDeflection,spinTauEffective,shuttleBaseK,shuttleTerminalSpeed,getParams:()=>({...params}),getResults:()=>results,setParams(patch){params={...params,...patch};syncControls();markCustomPreset();recompute(true);},selectPreset,addSnapshot,clearSnapshots(){snapshots=[];renderComparisonTable();},setCamera(n){renderer.setView(n);},getCamera:()=>({...renderer.camera,target:{...renderer.camera.target}}),getFollowSample:()=>currentSample,getSimTime:()=>simTime,runSelfTests};
+})();
+</script></body></html>
